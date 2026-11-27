@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ttn.brk · малюю в стіл</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="desk-surface">
+    <main class="sketchbook-shell" aria-label="Sketchbook Game">
+      <!-- Top HUD bar -->
+      <header class="hud-bar">
+        <div class="hud-left">
+          <nav class="page-switcher" id="page-switcher" aria-label="Сторінки скетчбука">
+            <button type="button" class="page-tab active" data-level="0">1</button>
+            <button type="button" class="page-tab" data-level="1">2</button>
+            <button type="button" class="page-tab" data-level="2">3</button>
+            <button type="button" class="page-tab" data-level="3">4</button>
+          </nav>
+          <h1 class="hud-level-title" id="hud-level-title">Ромашки та Шпроти</h1>
+        </div>
+
+        <div class="hud-pigments" id="hud-pigments" aria-label="Pigments">
+          <span class="pigment-pip" data-idx="0" aria-hidden="true"></span>
+          <span class="pigment-pip" data-idx="1" aria-hidden="true"></span>
+          <span class="pigment-pip" data-idx="2" aria-hidden="true"></span>
+          <span class="pigment-pip" data-idx="3" aria-hidden="true"></span>
+          <span class="pigment-pip" data-idx="4" aria-hidden="true"></span>
+          <span class="pigment-count" id="hud-pigment-count">0 / 5</span>
+        </div>
+
+        <div class="hud-actions">
+          <button type="button" class="hud-btn hud-btn-pill" id="btn-lang" title="UA / RU">UA</button>
+          <button type="button" class="hud-btn hud-btn-gallery" id="btn-gallery">
+            <span class="btn-icon" aria-hidden="true">🗂</span>
+            <span id="btn-gallery-label">«Стіл»</span>
+            <span class="gallery-badge" id="hud-gallery-count">0/10</span>
+          </button>
+          <button type="button" class="hud-btn hud-btn-icon" id="btn-mute" aria-label="Sound">
+            <span id="mute-icon" aria-hidden="true">🔊</span>
+          </button>
+          <button type="button" class="hud-btn hud-btn-icon" id="btn-restart" aria-label="Restart level" title="Restart (R)">
+            <span aria-hidden="true">↺</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Sketchbook frame & stage -->
+      <div class="sketchbook-frame">
+        <span class="washi-tape tape-tl" aria-hidden="true"></span>
+        <span class="washi-tape tape-tr" aria-hidden="true"></span>
+        <span class="washi-tape tape-bl" aria-hidden="true"></span>
+        <span class="washi-tape tape-br" aria-hidden="true"></span>
+        <div class="paperclip" aria-hidden="true"></div>
+
+        <div class="stage-wrapper" id="stage-wrapper">
+          <canvas id="game-canvas" width="960" height="540"></canvas>
+
+          <!-- Toast notifications -->
+          <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+          <!-- 1. Title Overlay (Real Artwork Collage) -->
+          <section class="stage-overlay" id="overlay-title" role="dialog" aria-modal="true" aria-labelledby="title-heading">
+            <div class="paper-card title-card title-collage">
+              <div class="title-collage-visual" aria-hidden="true">
+                <div class="polaroid-spread">
+                  <span class="polaroid-tape"></span>
+                  <img
+                    src="./assets/art/originals/doodle_spread.png"
+                    alt="я перестала малювати.."
+                    class="polaroid-img"
+                  />
+                  <span class="polaroid-caption">«я перестала малювати..»</span>
+                </div>
+                <img
+                  src="./assets/art/cutouts/frog.png"
+                  alt=""
+                  class="title-frog-peek"
+                />
+              </div>
+
+              <div class="title-collage-body">
+                <div class="artist-badge" id="title-artist-badge">
+                  <img
+                    src="./assets/art/cutouts/avatar.png"
+                    alt="ttn.brk"
+                    class="artist-avatar"
+                  />
+                  <span id="title-artist-text">ttn.brk · малюю в стіл</span>
+                </div>
+                <h2 class="sketch-heading" id="title-heading">Малюю в стіл</h2>
+                <p class="sketch-quote" id="title-quote">«я перестала малювати..»</p>
+                <p class="sketch-subtitle" id="title-subtitle"></p>
+
+                <div class="card-actions">
+                  <button type="button" class="sketch-btn sketch-btn-primary" id="btn-play">Розгорнути альбом</button>
+                  <button type="button" class="sketch-btn sketch-btn-accent hidden" id="btn-continue">Продовжити</button>
+                  <button type="button" class="sketch-btn sketch-btn-secondary" id="btn-title-gallery">«Стіл»</button>
+                </div>
+
+                <div class="controls-strip" id="title-controls">
+                  <div class="control-chip">
+                    <span class="kbd-group"><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></span>
+                    <span class="ctrl-label" id="ctrl-move-label">Крок</span>
+                  </div>
+                  <div class="control-chip">
+                    <span class="kbd-group"><kbd>Space</kbd> / <kbd>W</kbd> / <kbd>↑</kbd></span>
+                    <span class="ctrl-label" id="ctrl-jump-label">Стрибок / ширяння</span>
+                  </div>
+                  <div class="control-chip">
+                    <span class="kbd-group"><kbd>Shift</kbd> / <kbd>J</kbd> / <kbd>Z</kbd></span>
+                    <span class="ctrl-label" id="ctrl-dash-label">Ривок тушшю</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Level Complete Overlay -->
+          <section class="stage-overlay hidden" id="overlay-complete" role="dialog" aria-modal="true" aria-labelledby="complete-heading">
+            <div class="paper-card complete-card">
+              <h2 class="sketch-heading" id="complete-heading">Сторінка ожила в барвах!</h2>
+              <p class="sketch-quote" id="complete-quote"></p>
+              <div class="complete-stats">
+                <span class="stat-pill" id="complete-pigments-text">5 / 5</span>
+              </div>
+              <div class="unlocked-preview hidden" id="complete-unlocked-wrap">
+                <p class="unlocked-heading" id="complete-unlocked-label">Зі столу вийшли листівки:</p>
+                <div class="unlocked-thumbs" id="complete-unlocked-thumbs"></div>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="sketch-btn sketch-btn-primary" id="btn-next-level">Наступна сторінка →</button>
+                <button type="button" class="sketch-btn sketch-btn-secondary" id="btn-replay-level">↺</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. Finale Overlay -->
+          <section class="stage-overlay hidden" id="overlay-finale" role="dialog" aria-modal="true" aria-labelledby="finale-heading">
+            <div class="paper-card finale-card">
+              <div class="artist-badge">
+                <img src="./assets/art/cutouts/avatar.png" alt="ttn.brk" class="artist-avatar" />
+                <span>ttn.brk</span>
+              </div>
+              <h2 class="sketch-heading finale-quote" id="finale-heading">малюю — і дістаю зі столу!</h2>
+              <p class="sketch-subtitle" id="finale-body"></p>
+              <div class="complete-stats">
+                <span class="stat-pill" id="finale-pigments-total">0 / 20</span>
+                <span class="stat-pill" id="finale-cards-total">0 / 10</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="sketch-btn sketch-btn-primary" id="btn-finale-gallery">«Стіл»</button>
+                <button type="button" class="sketch-btn sketch-btn-secondary" id="btn-play-again">Почати з першої сторінки</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. Desk Drawer Gallery Modal («Стіл») -->
+          <section class="stage-overlay hidden" id="modal-gallery" role="dialog" aria-modal="true" aria-labelledby="gallery-heading">
+            <div class="gallery-drawer">
+              <header class="gallery-header">
+                <div>
+                  <h2 class="gallery-title" id="gallery-heading">Альбом листівок · «Стіл»</h2>
+                  <p class="gallery-subtitle" id="gallery-hint">Збирайте краплі акварелі на сторінках, щоб проявити всі 10 живих листівок</p>
+                </div>
+                <button type="button" class="hud-btn hud-btn-icon" id="btn-close-gallery" aria-label="Close">✕</button>
+              </header>
+
+              <div class="gallery-grid" id="gallery-grid"></div>
+
+              <!-- Expanded postcard detail view -->
+              <div class="gallery-detail hidden" id="gallery-detail">
+                <button type="button" class="hud-btn hud-btn-icon detail-close" id="btn-close-detail" aria-label="Back">✕</button>
+                <canvas class="detail-canvas" id="detail-canvas" width="660" height="480"></canvas>
+                <div class="detail-meta">
+                  <h3 class="detail-title" id="detail-title"></h3>
+                  <p class="detail-subtitle" id="detail-subtitle"></p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Responsive Touch Controls Bar -->
+      <div class="touch-controls" id="touch-controls" aria-label="Touch Controls">
+        <div class="touch-group">
+          <button type="button" class="touch-btn" data-input="left" id="touch-left" aria-label="Left">←</button>
+          <button type="button" class="touch-btn" data-input="right" id="touch-right" aria-label="Right">→</button>
+        </div>
+        <div class="touch-group">
+          <button type="button" class="touch-btn touch-btn-wide" data-input="jump" id="touch-jump">Стрибок</button>
+          <button type="button" class="touch-btn touch-btn-accent" data-input="dash" id="touch-dash">Туш</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

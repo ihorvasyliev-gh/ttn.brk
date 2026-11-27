@@ -1,0 +1,6 @@
+assets/art/raw/
+assets/art/_contact_sheet.png
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
